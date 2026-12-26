@@ -1,0 +1,226 @@
+\documentclass[9pt,twocolumn,a4paper]{extarticle}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}
+\usepackage[english,main=french]{babel}
+\frenchsetup{SmallCapsFigTabCaptions=false,StandardLists=true}
+\usepackage{mathptmx,microtype,amsmath,graphicx,booktabs,tabularx,array,xcolor,tikz,enumitem,fancyhdr,lastpage,titlesec,caption,stfloats}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage[top=2.1cm,bottom=2cm,left=1.9cm,right=1.9cm,columnsep=.65cm,headsep=.55cm]{geometry}
+\usepackage{xurl}\urlstyle{same}
+\usepackage[hidelinks,pdftitle={Repérer la douleur du chat sur son visage},pdfauthor={Ilias},pdflang={fr}]{hyperref}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\itshape Repérer la douleur du chat sur son visage}\fancyhead[R]{\small Ilias, 26 décembre 2026}\fancyfoot[C]{\small Page \thepage{} sur \pageref{LastPage}}
+\titleformat{\section}{\large\bfseries}{\thesection.}{.5em}{}\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{.5em}{}
+\titlespacing*{\section}{0pt}{9pt plus 3pt}{3pt}\titlespacing*{\subsection}{0pt}{6pt plus 2pt}{2pt}
+\captionsetup{font=small,labelfont=bf,labelsep=period,justification=raggedright,singlelinecheck=false,skip=5pt}
+\addto\captionsfrench{\renewcommand{\tablename}{Tableau}\renewcommand{\figurename}{Figure}}
+\setlist{nosep,leftmargin=1.2em}\setlength{\parindent}{1em}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\renewcommand{\arraystretch}{1.12}\setlength{\tabcolsep}{4pt}
+\newcommand{\ic}[2]{[#1\,;\,#2]}\newcommand{\pc}{\,\%}
+\setcounter{topnumber}{3}\setcounter{dbltopnumber}{3}\renewcommand{\topfraction}{.9}\renewcommand{\dbltopfraction}{.9}\renewcommand{\textfraction}{.08}\renewcommand{\floatpagefraction}{.8}\renewcommand{\dblfloatpagefraction}{.8}
+\emergencystretch=1.5em
+\begin{document}
+\twocolumn[\begin{center}{\LARGE\bfseries Repérer la douleur du chat sur son visage :\\[2pt] prototype, évaluation par individu et limites\par}\vspace{7pt}{\large Ilias\par}\vspace{3pt}{\itshape Documentation technique, 26 décembre 2026\par}\end{center}
+\vspace{2pt}
+\noindent\fbox{\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule}{\small\setlength{\parskip}{3pt}
+\textbf{Résumé.} Nous décrivons un prototype qui estime, à partir du visage, si un chat a peut-être mal. Il place 48 repères, compare la forme obtenue à une direction de douleur apprise sur 25 chattes suivies avant et après stérilisation, puis répond « signes possibles », « pas de signe » ou « je ne sais pas ». Sur des chats jamais vus, avec cinq photos, l'exactitude équilibrée est de 80\pc{} (intervalle de confiance à 95\pc{} : 74 à 86) quand l'outil répond, soit dans 84\pc{} des séances ; 16\pc{} des séances douloureuses restent sans réponse et 15\pc{} sont manquées. Ce chiffre est probablement optimiste : il vient de repères relevés en clinique, sur une race, un sexe et une cause de douleur. Ni plus de repères, ni 10\,993 chats sans diagnostic, ni des photos légendées « malade » n'améliorent le modèle. Une correction par race réduit de moitié les écarts de signalement entre races. Une application suit les repères en direct dans le navigateur. Le prototype aide au repérage ; ce n'est pas un diagnostic.
+
+\begin{otherlanguage}{english}\textbf{Abstract.} We describe a prototype that estimates, from the face, whether a cat may be in pain. It locates 48 landmarks, projects the face shape on a pain direction learned from 25 female cats followed before and after spaying, then answers ``possible signs'', ``no sign'' or ``I do not know''. On unseen cats with five photos, balanced accuracy is 80\% (95\% confidence interval 74 to 86) when the tool answers, that is in 84\% of sessions; 16\% of painful sessions get no answer and 15\% are missed. This figure is probably optimistic: it comes from landmarks annotated in a clinic, on one breed, one sex and one cause of pain. More landmarks, 10,993 undiagnosed cats or photos captioned ``sick'' do not improve the model. A breed correction halves the differences in alert rates between breeds. A web application tracks the landmarks live. The prototype supports observation; it is not a diagnosis.\end{otherlanguage}
+
+\textbf{Mots clés :} douleur féline, Feline Grimace Scale, repères du visage, morphométrie géométrique, validation par individu, abstention, calibration, suivi en temps réel.}}\vspace{12pt}]
+
+\section{Introduction}
+Le chat montre peu sa douleur. La Feline Grimace Scale (FGS) l'évalue sur cinq éléments du visage et de la tête, avec un seuil établi pour décider de donner un antidouleur (Evangelista et al., 2019). Elle demande un observateur entraîné. Des travaux récents cherchent à l'automatiser par des repères géométriques, des réseaux convolutifs ou la vidéo (Feighelstein et al., 2022, 2023 ; Steagall et al., 2023 ; Martvel et al., 2024).
+
+\textbf{Question.} Que peut-on obtenir avec les seules données publiques dont la licence est claire, et que vaut le résultat sur un chat que le modèle n'a jamais vu ?
+
+Nous apportons quatre éléments : (i) un modèle simple, évalué chat par chat ; (ii) la liste complète des essais, y compris ceux qui ont échoué ; (iii) une mesure du comportement sur des chats ordinaires, race par race ; (iv) une application qui suit le visage en direct et explique les signes trouvés.
+
+Deux règles ont guidé le travail. Les critères de chaque essai sont écrits avant son calcul, sauf mention contraire. Aucune étiquette de douleur n'est posée à l'œil.
+
+\section{Données}
+\begin{table*}[t]\caption{Données utilisées. Les poids du détecteur et CatFLW imposent un usage non commercial.}\label{t:donnees}\small
+\begin{tabularx}{\textwidth}{@{}P{3.5cm}YP{4.6cm}P{2.6cm}@{}}\toprule Source & Contenu & Rôle & Licence\\\midrule
+Finka et al. (2019) & 48 repères manuels, 850 images retenues de 25 chattes européennes à poil court, avant et après stérilisation. Images non publiées. & Seules étiquettes de douleur & CC BY 4.0\\
+Finka et al. (2020) & 48 repères manuels, 1\,888 visages neutres, 19 races & Variation normale, correction du détecteur, correction par race & CC BY 4.0\\
+Manuel de la FGS (Evangelista et al., 2019) & Photos de 12 chats, une note par photo & Test sur vraies photos uniquement & CC BY 4.0\\
+CatFLW (Martvel et al., 2023) & 2\,079 photos, 48 repères & Test du détecteur, plausibilité des formes & CC BY-NC 4.0\\
+Oxford-IIIT Pet (Parkhi et al., 2012) & Photos de 12 races de chats & Fausses alertes, robustesse & CC BY-SA 4.0\\
+Open Images, COCO, YFCC100M, Openverse & Chats ordinaires, photos légendées « malade » & Essais non retenus, rang des signes & Propre à chaque photo\\\bottomrule\end{tabularx}\end{table*}
+\begin{figure*}[t]\centering\begin{tikzpicture}[node distance=.42cm,b/.style={draw,align=center,font=\footnotesize,minimum height=.95cm,inner xsep=5pt},>={Stealth[length=4pt]}]
+\node[b](a){photo ou\\image du scan};\node[b,right=of a](c){chat présent ?\\visage localisé};\node[b,right=of c](d){48 repères\\384 $\times$ 384 pixels};\node[b,right=of d](e){contrôle : taille,\\forme, angle};\node[b,right=of e](f){correction de\\convention};\node[b,right=of f](g){alignement,\\score $z$};\node[b,right=of g](h){moyenne,\\réponse, signes};
+\foreach\x/\y in{a/c,c/d,d/e,e/f,f/g,g/h}\draw[->](\x)--(\y);
+\node[b,dashed,below=.45cm of e,minimum height=.6cm](r){refus motivé};\draw[->,dashed](e)--(r);
+\node[font=\footnotesize,below=.15cm of d]{modèles réutilisés};\node[font=\footnotesize,below=.15cm of g]{modèle entraîné ici};\end{tikzpicture}
+\caption{Chaîne de traitement. Seuls la correction, l'alignement et le score sont appris dans ce travail. Une image refusée ne compte pas dans le résultat.}\label{f:chaine}\end{figure*}
+
+Le tableau \ref{t:donnees} résume les sources. La douleur correspond aux images prises une heure après la chirurgie, avant l'analgésie de secours (246 images). L'absence de douleur correspond aux images prises avant la chirurgie et après l'analgésie (417 images). Le quatrième temps (187 images) ne sert qu'à certains tests.
+
+\textbf{Un piège du jeu publié.} Le numéro de vidéo dans les fichiers n'est pas le temps clinique, et l'ordre change d'un chat à l'autre. Nous avons retrouvé la condition de chaque vidéo en comparant les composantes principales recalculées à celles publiées par temps. La corrélation dépasse 0,9999 et l'affectation concurrente est toujours au moins sept fois plus éloignée. C'est une reconstruction, que les auteurs devraient confirmer.
+
+\textbf{L'étiquette n'est pas une note FGS.} Le modèle apprend « une heure après une chirurgie ». Un reste de sédation peut donc être confondu avec la douleur.
+
+\textbf{Données écartées.} Une archive publique des images de Feighelstein et al. (2022) existe, mais sans licence : nous ne l'avons pas utilisée. Les photos d'internet n'ont pas d'évaluation de la douleur.
+
+\section{Méthode}
+\subsection{Du visage aux repères}
+La figure \ref{f:chaine} montre la chaîne. Un détecteur public trouve le visage et y place 48 repères (figure \ref{f:visage}a). Nous l'avons réutilisé tel quel : son erreur médiane mesurée sur 311 photos est de 3,5\pc{} de la distance entre les yeux, conforme à celle qu'il annonce.
+
+Ce détecteur et les annotateurs de Finka ne placent pas les repères au même endroit. Une correction linéaire, apprise sur 410 photos portant les deux annotations, ramène l'erreur de 4,6 à 3,2\pc{} sur 445 autres photos, et le biais de 3,1 à 0,3\pc{}.
+\begin{figure*}[t]\centering\includegraphics[width=.86\textwidth]{fig/visage.pdf}\caption{(a) Repères posés à la main par Finka et al. (2020) et lignes affichées par l'application. Photo Abyssinian\_141, \href{https://www.robots.ox.ac.uk/~vgg/data/pets/}{Oxford-IIIT Pet}, \href{https://creativecommons.org/licenses/by-sa/4.0/deed.fr}{CC BY-SA 4.0}, convertie en gris et annotée ; état de santé du chat inconnu. (b) Forme moyenne des 25 chattes sans douleur, et avec douleur en amplifiant l'écart trois fois : les oreilles s'écartent et les yeux se ferment.}\label{f:visage}\end{figure*}
+
+\subsection{Modèle A2}
+Chaque forme $X$ (48 points) est alignée sur une forme de référence par translation, rotation et changement d'échelle (analyse de Procruste), ce qui donne un vecteur $x$ de 96 valeurs. Pour chaque chat $c$, on calcule l'écart entre ses images douloureuses et ses images non douloureuses. La direction de douleur moyenne est
+\begin{equation}\bar d=\frac1C\sum_{c=1}^{C}\left(\bar x_c^{\,\mathrm{doul}}-\bar x_c^{\,\mathrm{non}}\right).\end{equation}
+Comparer chaque chat à lui-même évite d'apprendre la forme propre d'un individu. La direction est ensuite corrigée de la variation normale :
+\begin{equation}w\propto\left(\Sigma+\lambda\,\tfrac{\mathrm{tr}\,\Sigma}{96}\,I\right)^{-1}\bar d,\quad \Sigma=\alpha\,\Sigma_{\mathrm{intra}}+(1-\alpha)\,\Sigma_{\mathrm{neutre}},\end{equation}
+où $\Sigma_{\mathrm{intra}}$ vient des images d'un même chat dans un même état, et $\Sigma_{\mathrm{neutre}}$ des visages neutres de 19 races. Les réglages $\alpha$ et $\lambda$ sont choisis par validation croisée interne. Le score d'une photo est $z=w^{\top}x+b$.
+
+\subsection{Plusieurs photos et droit de ne pas répondre}
+Avec $n$ photos d'une séance, l'outil moyenne les scores ramenés à une même échelle, puis applique un seuil $s$ et une marge $m$ :
+\begin{equation}\bar z=\frac1n\sum_{i=1}^{n}z_i,\qquad\text{réponse}=\begin{cases}\text{signes}&\bar z\ge s+m\\\text{pas de signe}&\bar z\le s-m\\\text{je ne sais pas}&\text{sinon.}\end{cases}\label{e:rep}\end{equation}
+La marge complète est réglée pour laisser sans réponse les 30\pc{} de cas les moins nets de l'apprentissage. L'application en garde la moitié, choix d'usage fait après avoir vu les résultats.
+
+\subsection{Évaluation}
+Un chat entier est exclu à chaque pli. Alignement, réglages, calibration, seuil et marge sont appris sans lui. Les intervalles viennent d'un bootstrap de chats, car les images d'un même chat ne sont pas indépendantes. L'exactitude équilibrée est la moyenne de la sensibilité et de la spécificité ; le hasard donne 50\pc{}.
+
+Comme les images de clinique ne sont pas publiées, nous ajoutons aux repères manuels les erreurs réelles du détecteur, mesurées sur d'autres photos. Pour l'usage à plusieurs photos, la douleur est comparée aux deux temps qui suivent l'analgésie.
+
+\section{Résultats}
+\subsection{Une image}
+\begin{table}[t]\caption{Une image, repères manuels, chats jamais vus. Intervalles à 95\pc{}. Se : sensibilité ; Sp : spécificité.}\label{t:une}\small
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lccc@{}}\toprule Modèle & AUC & Se & Sp\\\midrule
+A2, en service & 0,723 \ic{0,666}{0,780} & 0,77 & 0,60\\
+A, régression logistique & 0,689 \ic{0,625}{0,752} & 0,64 & 0,64\\
+B, réseau de zéro & 0,683 \ic{0,627}{0,746} & 0,56 & 0,72\\
+R2, XGBoost & 0,673 \ic{0,621}{0,729} & 0,60 & 0,61\\
+B, réseau préentraîné & 0,662 \ic{0,602}{0,734} & 0,60 & 0,68\\
+R1, Feighelstein 2022 & 0,661 \ic{0,609}{0,716} & 0,67 & 0,58\\\bottomrule\end{tabular*}\end{table}
+Le tableau \ref{t:une} compare six modèles. R1 est notre réimplémentation d'un modèle publié ; R2 suit l'esprit de Steagall et al. (2023) avec d'autres repères. A était le candidat principal du protocole ; A2 a été ajouté après avoir vu ses résultats. L'écart entre A2 et A, 0,034 \ic{$-$0,002}{0,072}, ne permet pas d'affirmer que A2 est supérieur. Nous l'avons déployé pour ses meilleures estimations, en nous écartant de la règle prévue.
+
+Un grand réseau n'apporte rien avec 25 chats. L'AUC passe de 0,67 avec cinq chats d'apprentissage à 0,73 avec vingt : ce sont les chats annotés qui manquent.
+
+\subsection{Plusieurs photos et abstention}
+\begin{figure*}[t]\centering\includegraphics[width=.9\textwidth]{fig/photos.pdf}\caption{Version en service, chats jamais vus, erreurs du détecteur ajoutées. (a) Exactitude équilibrée selon le nombre de photos, avec son intervalle à 95\pc{}. (b) Avec cinq photos, répondre plus souvent coûte en précision.}\label{f:photos}\end{figure*}
+\begin{table*}[t]\caption{Fiabilité de la version en service. « Sans réponse » et « manquées » portent sur les séances douloureuses. VPP : part des signalements qui correspondraient à une vraie douleur si 1, 5 ou 20\pc{} des chats avaient mal.}\label{t:service}\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}ccccccccc@{}}\toprule Photos & Exactitude équilibrée & Sensibilité & Spécificité & Réponses & Sans réponse & Manquées & \multicolumn{1}{c}{VPP à 1 / 5 / 20\pc{}}\\\midrule
+1 & 70\pc{} \ic{65}{74} & 0,67 & 0,73 & 86\pc{} & 15\pc{} & 28\pc{} & 2 / 11 / 38\pc{}\\
+2 & 74\pc{} \ic{69}{78} & 0,72 & 0,76 & 87\pc{} & 12\pc{} & 24\pc{} & 3 / 14 / 43\pc{}\\
+3 & 77\pc{} \ic{71}{82} & 0,74 & 0,80 & 85\pc{} & 19\pc{} & 21\pc{} & 3 / 15 / 46\pc{}\\
+4 & 78\pc{} \ic{71}{84} & 0,77 & 0,79 & 84\pc{} & 16\pc{} & 19\pc{} & 4 / 16 / 48\pc{}\\
+5 & \textbf{80\pc{} \ic{74}{86}} & 0,82 & 0,79 & 84\pc{} & 16\pc{} & 15\pc{} & 4 / 17 / 49\pc{}\\\bottomrule\end{tabular*}\end{table*}
+Deux idées améliorent l'usage sans changer le modèle : prendre plusieurs photos et accepter de ne pas répondre (figure \ref{f:photos}, tableau \ref{t:service}). Obligé de répondre avec cinq photos, l'outil atteint 76\pc{}. Avec la marge complète, il atteint 84\pc{}, mais ne répond que dans 69\pc{} des séances. La version en service se place entre les deux.
+
+L'abstention ne rend pas le modèle meilleur : elle écarte les cas difficiles. Le score doit donc toujours être cité avec son taux de réponse. « Cinq photos » veut dire jusqu'à cinq : 15 des 75 séances en ont moins.
+
+\subsection{Ce qui n'a pas marché}
+\begin{table*}[t]\caption{Essais pour monter en précision et verdict. L'examen est le même pour tous : les 25 chats, chat testé exclu. Différences d'AUC contre A2 avec une photo ; gains d'exactitude équilibrée contre trois photos.}\label{t:essais}\small
+\begin{tabularx}{\textwidth}{@{}P{4.1cm}YP{4.6cm}P{2.5cm}@{}}\toprule Hypothèse & Principe & Résultat & Verdict\\\midrule
+Plus de chats ordinaires (A3) & Variation normale estimée sur 10\,993 chats & AUC +0,005 \ic{$-$0,009}{0,020} & Sans gain\\
+Tri automatique (M2) & Le modèle étiquette lui-même ces chats, puis apprend & AUC $-$0,044 \ic{$-$0,084}{$-$0,006} & Moins bon\\
+Légendes « malade » (M4) & 77 visages tirés de 100 millions de légendes & AUC $-$0,055 \ic{$-$0,115}{0,008} & Sans gain\\
+Photo de référence & Comparer le chat à lui-même en forme & 68\pc{} contre 73\pc{} sans référence & Sans gain\\
+Cinq photos (H1) & Moyenne de cinq photos au lieu de trois & +2,3 points \ic{$-$1,3}{6,6} & Non démontré\\
+Tête tournée (H2) & Retirer l'effet de l'angle & $-$1,9 point \ic{$-$4,8}{0,7} & Sans gain\\
+Deux modèles (H3) & Moyenne de A2 et A & $-$3,0 points \ic{$-$7,8}{0,8} & Sans gain\\
+Photos de face (H4) & Leur donner plus de poids & $-$2,4 points \ic{$-$7,4}{2,7} & Sans gain\\
+Abstention (H5) & « Je ne sais pas », trois photos & +6,6 points \ic{3,0}{9,6}, 72\pc{} de réponses & Retenue\\
+Cinq photos et abstention (H6) & H1 et H5 réunies, choisie après les avoir vues & +10,7 points \ic{5,2}{16,0}, 69\pc{} de réponses & Retenue, à confirmer\\\bottomrule\end{tabularx}\end{table*}
+\begin{figure*}[t]\centering\includegraphics[width=.9\textwidth]{fig/apprentissage.pdf}\caption{(a) AUC sur les chats appris et sur des chats jamais vus, cinq groupes, repères manuels. L'écart mesure le surapprentissage. Modèles : tableaux \ref{t:une} et \ref{t:essais}. (b) AUC moyenne selon le nombre de repères : le gain est presque nul après 36. Cet essai-ci n'avait pas de règle écrite à l'avance.}\label{f:app}\end{figure*}
+Le tableau \ref{t:essais} donne tous les essais. Ajouter des chats sans diagnostic n'aide pas : le modèle qui trie lui-même ses exemples apprend ses propres erreurs. Les modèles les plus souples retiennent presque parfaitement les chats appris (AUC de 0,98 à 1,00) sans être meilleurs sur les autres (figure \ref{f:app}a). L'écart de A2 est de 0,06.
+
+Les légendes « malade » ou « blessé » ne disent pas si le chat a mal au moment de la photo. L'indice de A2 les distingue à peine des chats ordinaires : AUC de 0,567 \ic{0,486}{0,643}, compatible avec le hasard.
+
+\subsection{Quels signes ?}
+\begin{table}[t]\caption{Signes affichés par l'application. Écart moyen entre douleur et absence de douleur, en écarts types, et part des 25 chats chez qui le signe est plus marqué.}\label{t:signes}\small
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lcc@{}}\toprule Signe & Écart & Chats\\\midrule
+Oreilles vers les côtés & 0,71 \ic{0,51}{0,90} & 96\pc{}\\ Yeux plus fermés & 0,54 \ic{0,37}{0,70} & 88\pc{}\\ Oreilles basses & 0,43 \ic{0,22}{0,62} & 80\pc{}\\\bottomrule\end{tabular*}\end{table}
+Trois mesures changent nettement avec la douleur (tableau \ref{t:signes}). Museau et moustaches, qui font partie de la FGS, ne montrent rien de mesurable avec ces repères. Ces signes expliquent le visage ; ils ne calculent pas le score et ne sont pas des notes FGS. Ils ont été choisis sur ces mêmes 25 chats.
+
+\subsection{Vraies photos et articles publiés}
+Sur les 12 photos du manuel de la FGS, jamais utilisées pour régler l'outil, l'indice monte avec la note des auteurs (corrélation de Spearman 0,62 ; $p=0{,}02$, test unilatéral). C'est un indice encourageant, pas une validation.
+
+Nous n'avons pas reproduit les chiffres publiés. Feighelstein et al. (2022) annoncent une exactitude de 0,72 par chat ; notre réimplémentation obtient 0,63 et A2 0,67, sur des données proches mais non identiques. Steagall et al. (2023) annoncent 95,5\pc{} sur des données privées, sans mentionner de séparation par chat. Avec un découpage au hasard par image, notre modèle A gagne 0,047 d'AUC \ic{0,011}{0,087} sans être meilleur : c'est l'effet d'une fuite de données.
+
+\section{Hors de la clinique}
+\subsection{Fausses alertes et prévalence}
+Sur 572 photos de chats ordinaires de santé inconnue, une à la fois, l'outil signale une douleur dans 32\pc{} des cas, répond « je ne sais pas » dans 26\pc{} et « pas de signe » dans 42\pc{}. La valeur d'un signalement dépend surtout de la part $\pi$ de chats qui ont vraiment mal :
+\begin{equation}\mathrm{VPP}=\frac{\pi\,V}{\pi\,V+(1-\pi)\,F},\end{equation}
+où $V$ et $F$ sont les taux de signalement avec et sans douleur, réponses « je ne sais pas » comprises. Si 5\pc{} des chats ont mal, un signalement sur six est juste, même avec cinq photos (figure \ref{f:vpp}). Après une opération, il devient bien plus utile.
+\begin{figure}[t]\centering\includegraphics[width=.92\columnwidth]{fig/vpp.pdf}\caption{Ce que vaut un signalement selon la situation, version en service. Courbes calculées avec la formule de Bayes.}\label{f:vpp}\end{figure}
+
+\subsection{Correction selon la race}
+Le visage normal d'un persan paraît douloureux à un modèle dont tous les exemples de douleur sont des européens. Pour une race $r$, on retire le décalage de ses visages neutres :
+\begin{equation}z'=z-\left(\bar z_{r}^{\,\mathrm{neutre}}-\bar z_{\text{européen}}^{\,\mathrm{neutre}}\right).\end{equation}
+Sur 519 photos non utilisées pour ce calcul, l'écart type des signalements entre 11 races passe de 18 à 9 points (baisse de 1 à 13 points, intervalle à 97,5\pc{}). Le persan passe de 79 à 45\pc{}, mais le bengal monte de 16 à 36\pc{} (figure \ref{f:races}). La moyenne change peu : 33 puis 31\pc{}. Corriger selon la seule forme du crâne ne suffit pas.
+
+L'outil devient plus équitable entre races, pas plus précis. L'effet sur la détection de la douleur dans ces races ne peut pas être mesuré, faute de données.
+\begin{figure}[t]\centering\includegraphics[width=.95\columnwidth]{fig/races.pdf}\caption{Signalements sur des photos de chats ordinaires, avant et après correction par race. Santé inconnue : ce ne sont pas des erreurs prouvées.}\label{f:races}\end{figure}
+
+\subsection{Conditions de prise de vue}
+\begin{table}[t]\caption{Stabilité de l'indice sur 72 photos modifiées : part de photos refusées et corrélation avec l'indice d'origine.}\label{t:rob}\small
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lcc@{}}\toprule Modification & Refus & Corrélation\\\midrule Ombre latérale & 0\pc{} & 0,98\\ Surexposition & 0\pc{} & 0,96\\ Image sombre & 1\pc{} & 0,95\\ Perspective 25\pc{} & 1\pc{} & 0,93\\ Compression JPEG forte & 12\pc{} & 0,91\\ Rotation de 15° & 6\pc{} & 0,88\\ Bruit & 1\pc{} & 0,87\\ Image très sombre & 10\pc{} & 0,83\\ Rotation de 30° & 28\pc{} & 0,81\\ Flou & 22\pc{} & 0,74\\\bottomrule\end{tabular*}\end{table}
+Le flou et l'inclinaison dégradent le plus l'indice (tableau \ref{t:rob}), d'où les conseils affichés pendant le scan. Ce test mesure la stabilité, pas la justesse. Le filtre refuse aussi 47\pc{} des sphynx, qu'il ne reconnaît pas comme des chats ; l'utilisateur peut alors forcer l'analyse.
+
+\section{Application}
+\begin{figure*}[t]\centering\includegraphics[width=.72\textwidth]{fig/application.jpg}\caption{Application : accueil, scan en direct, résultat. Vidéo d'essai construite à partir de la photo de la figure \ref{f:visage}. Le résultat illustre l'affichage et ne dit rien de l'état réel de ce chat.}\label{f:app2}\end{figure*}
+\subsection{Scan en direct}
+Le téléphone filme et place lui-même les repères sur sa puce graphique, avec LiteRT.js. Chaque image est recadrée d'après les repères de la précédente ; le chat n'est recherché de nouveau que s'il est perdu. Cette méthode est celle du suivi de visage humain de Kartynnik et al. (2019).
+
+L'image analysée s'affiche en même temps que ses propres repères : les points ne peuvent pas être en retard sur le visage (figure \ref{f:app2}). Chaque point est lissé selon son déplacement, fortement s'il tremble, pas du tout s'il bouge vraiment, dans l'esprit du filtre de Casiez et al. (2012).
+
+En parallèle, l'ordinateur juge la qualité : distance, forme, angle, lumière, netteté. Il garde cinq images espacées d'au moins une seconde, sans jamais regarder leur score de douleur, car choisir les images d'après lui fausserait le résultat.
+
+\subsection{Vitesse mesurée}
+\begin{table}[t]\caption{Essai dans Chrome sur ordinateur (RTX 3070), une vidéo d'une photo de chat qui bouge, tourne et s'approche. Erreur médiane en part de la distance entre les yeux.}\label{t:vit}\small
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lcc@{}}\toprule & Puce graphique & Serveur seul\\\midrule Images par seconde, caméra & 28,4 & 27,3\\ Mesures par seconde & 27,0 & 8,0\\ Visage perdu & 0 fois & 1 fois\\ Erreur des repères & 3,4\pc{} & 3,5\pc{}\\\bottomrule\end{tabular*}\end{table}
+Avec la puce graphique, presque chaque image de la caméra est mesurée (tableau \ref{t:vit}). Sans elle, le serveur prend le relais, moins vite. Un seul chat bien éclairé a servi : c'est un essai de fluidité. La vitesse sur téléphone n'a pas été chiffrée.
+
+\subsection{Résultat et vie privée}
+Le résultat montre la photo, entoure les signes marqués et donne leur rang parmi 7\,984 chats ordinaires. Il rappelle toujours que ce n'est pas un diagnostic. Les images sont traitées en mémoire sur l'ordinateur de l'utilisateur et ne sont pas conservées. L'accès se fait par le réseau local, sans mot de passe : tout appareil du même Wi-Fi peut ouvrir l'outil.
+
+\section{Discussion}
+\subsection{Ce que l'on peut affirmer}
+Chez ces 25 chattes, la forme du visage une heure après la chirurgie diffère de celle des autres moments. Le changement va dans le même sens pour la plupart : les oreilles s'écartent chez 24 d'entre elles et les yeux se ferment davantage chez 22 (tableau \ref{t:signes}). Cette information se transfère à un chat jamais vu, mieux que le hasard. Moyenner plusieurs photos et s'abstenir dans les cas limites donne un usage plus fiable qu'une photo unique.
+\subsection{Ce que l'on ne peut pas affirmer}
+On ne peut pas dire que l'outil détecte la douleur en général. Il n'a pas été testé sur une douleur chronique, un mâle, un chaton ou un chat âgé, ni sur de vraies photos de chats examinés. On ne peut pas non plus conclure d'un résultat rassurant : 15\pc{} des séances douloureuses sont classées « pas de signe ».
+
+\section{Limites}
+\begin{itemize}
+\item \textbf{Effectif.} 25 chats, une race, un sexe, une cause de douleur.
+\item \textbf{Réutilisation.} Le modèle, l'usage et la marge ont été choisis après avoir vu des résultats sur ces mêmes chats. Les 80\pc{} sont donc probablement optimistes.
+\item \textbf{Simulation.} Les erreurs du détecteur viennent de photos ordinaires et peuvent différer en clinique.
+\item \textbf{Scan.} La précision à partir de la vidéo n'a pas été mesurée. Les seuils de qualité sont des réglages pratiques.
+\item \textbf{Faces plates.} Même corrigé, le persan reste souvent signalé. Une étude dédiée sur 200 photos de chats à face plate trouve aussi une mauvaise généralisation (Steagall et al., 2026).
+\item \textbf{Posture.} La position de la tête par rapport au corps, cinquième élément de la FGS, n'est pas mesurée.
+\end{itemize}
+
+\section{Suite du travail}
+La priorité est d'obtenir des chats annotés. Les données de Steagall et al. (2023) et les vidéos de Martvel et al. (2024) sont disponibles sur demande auprès des auteurs. Pour connaître une sensibilité proche de $p=0{,}80$ à $\pm\,10$ points près, il faut environ
+\begin{equation}n=\frac{1{,}96^2\,p\,(1-p)}{0{,}10^2}\approx 62\ \text{chats douloureux}.\end{equation}
+Une étude prospective demanderait des photos de téléphone, plusieurs races et causes de douleur, au moins deux vétérinaires notant la FGS en aveugle, le consentement des propriétaires et un avis éthique.
+
+\section{Conclusion}
+Avec des données publiques et un modèle simple, on repère des signes de douleur après une chirurgie avec 80\pc{} d'exactitude équilibrée quand l'outil accepte de répondre. Le frein n'est ni le nombre de repères ni la taille du modèle : c'est le nombre de chats dont on connaît vraiment la douleur. Le prototype peut attirer l'attention d'un propriétaire. Il ne remplace pas un vétérinaire.
+
+\textbf{Ouverture.} Ce document décrit une étape, pas un projet terminé. Nous avons demandé des données supplémentaires à des chercheurs du domaine et attendons leur réponse. Si elles nous sont confiées, nous testerons d'abord l'outil actuel, sans le modifier, sur ces nouveaux chats. Nous pourrons ensuite l'entraîner sur plus d'individus, de races et de causes de douleur, puis étudier le mouvement du visage en vidéo. Les résultats seront publiés dans une nouvelle version, qu'ils confirment ou non ceux-ci.
+
+\section*{Annexe. Glossaire}
+\begin{description}[leftmargin=1em,style=unboxed,font=\bfseries]
+\item[Abstention] Droit de l'outil de répondre « je ne sais pas ».
+\item[AUC] Probabilité qu'une image douloureuse ait un score plus haut qu'une image non douloureuse. 0,5 : hasard ; 1 : parfait.
+\item[Bootstrap] Recalcul du résultat sur des tirages au sort, ici de chats, pour estimer son incertitude.
+\item[Exactitude équilibrée] Moyenne de la sensibilité et de la spécificité.
+\item[FGS] Feline Grimace Scale, échelle de douleur aiguë fondée sur le visage.
+\item[Procruste] Alignement de formes qui retire position, taille et rotation.
+\item[Sensibilité] Part des cas douloureux signalés.
+\item[Spécificité] Part des cas non douloureux classés sans signe.
+\item[Surapprentissage] Bon résultat sur les exemples appris, moins bon sur les autres.
+\item[VPP] Valeur prédictive positive : part des signalements justes.
+\end{description}
+
+\section*{Références}
+\begingroup\small\setlength{\parindent}{0pt}\setlength{\parskip}{2.5pt}\raggedright\everypar{\hangindent=1em}
+\NoAutoSpacing
+%REFS%
+\par\endgroup
+\end{document}

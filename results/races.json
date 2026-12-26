@@ -1,0 +1,111 @@
+{
+ "actuel": {
+  "ecart_type": 0.1842074600631775,
+  "moyenne": 0.3313105827681677,
+  "incertain": 0.25626204238921,
+  "par_race": {
+   "Abyssinian": 0.245,
+   "Bengal": 0.159,
+   "Birman": 0.444,
+   "Bombay": 0.245,
+   "British_Shorthair": 0.49,
+   "Egyptian_Mau": 0.15,
+   "Maine_Coon": 0.268,
+   "Persian": 0.787,
+   "Ragdoll": 0.347,
+   "Russian_Blue": 0.259,
+   "Sphynx": 0.25
+  },
+  "decalage": {},
+  "diff_ecart_type": [
+   0.0,
+   0.0
+  ],
+  "diff_moyenne": [
+   0.0,
+   0.0
+  ]
+ },
+ "C1": {
+  "ecart_type": 0.14550489265811334,
+  "moyenne": 0.29606413946701315,
+  "incertain": 0.2678227360308285,
+  "par_race": {
+   "Abyssinian": 0.224,
+   "Bengal": 0.159,
+   "Birman": 0.426,
+   "Bombay": 0.163,
+   "British_Shorthair": 0.429,
+   "Egyptian_Mau": 0.15,
+   "Maine_Coon": 0.268,
+   "Persian": 0.617,
+   "Ragdoll": 0.347,
+   "Russian_Blue": 0.259,
+   "Sphynx": 0.214
+  },
+  "decalage": {
+   "Bra": 0.219,
+   "Dol": 0.026,
+   "Mes": 0.028
+  },
+  "diff_ecart_type": [
+   -0.07276753035303074,
+   0.00019966824837020945
+  ],
+  "diff_moyenne": [
+   -0.09687003557064344,
+   0.04836445781250975
+  ]
+ },
+ "C2": {
+  "ecart_type": 0.09268767712306111,
+  "moyenne": 0.3068520970703894,
+  "incertain": 0.2678227360308285,
+  "par_race": {
+   "Abyssinian": 0.327,
+   "Bengal": 0.364,
+   "Birman": 0.444,
+   "Bombay": 0.265,
+   "British_Shorthair": 0.327,
+   "Egyptian_Mau": 0.175,
+   "Maine_Coon": 0.161,
+   "Persian": 0.447,
+   "Ragdoll": 0.286,
+   "Russian_Blue": 0.259,
+   "Sphynx": 0.321
+  },
+  "decalage": {
+   "Aby": -0.132,
+   "Ash": 0.031,
+   "Ben": -0.773,
+   "Bir": -0.03,
+   "Bom": -0.268,
+   "Bsh": 0.539,
+   "Dlh": -0.077,
+   "Drx": -0.6,
+   "Dsh": 0.0,
+   "Egm": -0.157,
+   "Esh": -0.183,
+   "Mac": 0.413,
+   "Nfc": -0.247,
+   "Osh": 1.002,
+   "Per": 0.665,
+   "Rag": 0.34,
+   "Rub": -0.066,
+   "Scf": 1.451,
+   "Sph": -0.173
+  },
+  "diff_ecart_type": [
+   -0.1289516945736624,
+   -0.01087127322059133
+  ],
+  "diff_moyenne": [
+   -0.09576808580582066,
+   0.07864396661552314
+  ]
+ },
+ "n": {
+  "apprentissage": 1590,
+  "test": 519
+ }
+}

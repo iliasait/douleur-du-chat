@@ -1,0 +1,164 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffc93c"><title>Votre chat a-t-il mal ?</title><link rel="preload" href="/polices/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Gabarito;src:url(/polices/gabarito.woff2) format("woff2");font-weight:400 900;font-display:swap}
+:root{--jaune:#ffc93c;--encre:#231942;--doux:#5d5673;--trait:#e6e2ee;color-scheme:light}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--jaune);color:var(--encre);font:17px/1.4 Gabarito,"Segoe UI",system-ui,sans-serif}p,h1,h2{margin:0}.doux{color:var(--doux)}
+.ecran{max-width:460px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
+#accueil{padding:34px 24px 20px}h1{font-size:2.3rem;line-height:1.02;letter-spacing:-.01em;font-weight:700;text-wrap:balance}#accueil h1+p{margin-top:10px;font-size:1.06rem}
+#dessin{flex:1;min-height:210px;max-height:400px;width:100%;margin:10px 0}
+.action{display:block;width:100%;font:inherit;font-weight:700;font-size:1.1rem;min-height:58px;padding:14px 20px;border:0;border-radius:999px;background:var(--encre);color:#fff;text-align:center;cursor:pointer}.action:disabled{opacity:.65;cursor:progress}
+#forcer{background:none;color:inherit;border:2px solid var(--encre);margin-bottom:10px}
+.lien{display:block;width:100%;font:inherit;min-height:46px;padding:12px;border:0;background:none;color:inherit;text-align:center;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.race{display:flex;align-items:center;justify-content:center;gap:10px;margin:2px 0 8px}select{font:inherit;color:inherit;min-height:44px;max-width:100%;border:2px solid var(--encre);border-radius:999px;background:transparent;padding:6px 14px}select option{background:#fff}
+.mini{font-size:.93rem;line-height:1.4}#accueil .mini{text-align:center}
+#motifs{font-size:1rem;font-weight:600}#motifs:not(:empty){margin:10px 0}
+#sortie{background:#fff}#portrait{display:block;width:100%;aspect-ratio:1/.98;background:var(--encre)}
+.corps{padding:20px 24px 28px;display:flex;flex-direction:column;gap:14px;flex:1}#niveau{font-size:1.8rem;line-height:1.08;font-weight:700}
+.signe{display:grid;grid-template-columns:32px 1fr;gap:12px;align-items:start}.signe+.signe{margin-top:14px}.signe b{display:block;font-size:1.08rem;line-height:1.25}.signe i{font-style:normal;font-weight:700;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--trait)}.signe.oui i{background:var(--jaune)}
+#cases{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.case{position:relative;aspect-ratio:1;border-radius:14px;background:var(--trait);overflow:hidden}.case img{width:100%;height:100%;object-fit:cover;display:block}.case.refusee img{opacity:.35}
+.case button{position:absolute;inset:0;width:100%;height:100%;border:0;background:none;padding:4px;cursor:pointer;display:flex;justify-content:flex-end}.case button i{width:24px;height:24px;border-radius:50%;background:var(--encre);color:#fff;font-style:normal;line-height:24px}
+.case.plus{display:grid;place-items:center;font:inherit;font-size:1.6rem;color:inherit;border:0;cursor:pointer}
+details{border-top:1px solid var(--trait)}summary{cursor:pointer;font-weight:700;min-height:50px;display:flex;align-items:center;justify-content:space-between;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"+";font-size:1.4rem;font-weight:400}details[open] summary::after{content:"–"}
+details h2{font-size:1.05rem;margin:18px 0 4px}details p,details li{font-size:1rem;margin-bottom:8px}ul{margin:0;padding-left:20px}details select{width:100%;margin:4px 0 10px}
+#scan{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#000;color:#fff;overflow:hidden}#scan video,#scan canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#conseil{position:absolute;top:max(22px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 40px);text-align:center;font-size:1.25rem;font-weight:700;background:var(--encre);border-radius:999px;padding:12px 24px}#conseil.bon{background:var(--jaune);color:var(--encre)}
+#bas{position:absolute;left:0;right:0;bottom:0;padding:20px 24px max(20px,env(safe-area-inset-bottom));background:linear-gradient(#0000,#000c 45%)}#jauge{height:12px;border-radius:6px;background:#ffffff40;overflow:hidden;margin-bottom:14px}#jauge i{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0);background:var(--jaune);border-radius:6px}
+#bas .action{background:#fff;color:var(--encre)}
+:focus-visible{outline:3px solid var(--encre);outline-offset:3px}#scan :focus-visible{outline-color:var(--jaune)}.survol{box-shadow:inset 0 0 0 8px var(--encre)}
+@media(min-width:700px){#sortie{border-radius:32px;overflow:hidden;min-height:0;margin:32px auto}#scan video,#scan canvas{object-fit:contain}}
+</style></head><body>
+<main id="accueil" class="ecran"><h1>Votre chat <span style="white-space:nowrap">a-t-il mal ?</span></h1><p id="mode"></p>
+<svg id="dessin" viewBox="-34 -8 268 226" aria-hidden="true"></svg>
+<div id="motifs" role="status"></div><button class="action" id="forcer" hidden>C'est bien un chat, analyser</button>
+<button class="action" id="prendre"></button><button class="lien" id="choisir">Choisir des photos</button>
+<div class="race"><label for="race">Race</label><select id="race"><option value="">Européen ou autre</option></select></div>
+<p class="mini"><span id="pct"></span>Ce n'est pas un diagnostic.</p></main>
+<main id="sortie" class="ecran" hidden><svg id="portrait" role="img" preserveAspectRatio="xMidYMid slice"></svg><div class="corps">
+<h1 id="niveau" tabindex="-1"></h1><p id="phrase"></p><div id="signes"></div><p id="resume" class="doux"></p><p id="avisrace" hidden></p>
+<div id="cases"></div><div id="motifs2" role="status"></div>
+<p><b>Ce n'est pas un diagnostic.</b> S'il mange moins, se cache ou respire mal, appelez un vétérinaire, quel que soit le résultat.</p>
+<button class="action" id="refaire"></button><button class="lien" id="retour">Revenir à l'accueil</button>
+<details><summary>Fiabilité et limites</summary>
+<p id="pcttexte"></p><h2>Le score</h2><p id="rang"></p>
+<h2>Quand l'outil signale une douleur</h2><label for="prev">Situation du chat</label>
+<select id="prev"><option value="1">Aucun signe particulier (1 %)</option><option value="5" selected>Léger doute (5 %)</option><option value="20">Opération ou accident (20 %)</option></select>
+<p id="vpp"></p><p id="ordinaire"></p>
+<h2>Limites</h2><ul>
+<li>L'outil a appris la douleur sur 25 chattes à poil court, avant et après stérilisation. Il n'est pas validé pour les mâles, les chatons, les autres races ou une douleur chronique.</li>
+<li>Le pourcentage affiché a été mesuré en clinique, sur des chats jamais vus par l'outil. Il est sans doute un peu optimiste. Il n'a pas été mesuré à la maison ni pendant un scan.</li>
+<li>Il se trompe plus souvent sur les visages plats, comme les persans, et refuse souvent les chats sans poils.</li>
+<li>Il ne sait pas décrire la tension du museau ni la position des moustaches, que les vétérinaires regardent aussi.</li>
+<li>Un chat qui dort, bâille ou se lèche peut fausser le résultat.</li>
+<li>Les images restent sur l'ordinateur qui fait tourner l'outil et ne sont pas conservées.</li></ul></details></div></main>
+<dialog id="scan" aria-label="Scan du chat"><video id="video" playsinline muted></video><canvas id="traits"></canvas><p id="conseil" role="status"></p><div id="bas"><div id="jauge" role="progressbar" aria-label="Avancement du scan" aria-valuemin="0" aria-valuemax="100"><i></i></div><button class="action" id="finir" type="button">Arrêter</button></div></dialog>
+<input type="file" id="fichiers" accept="image/jpeg,image/png,image/webp" multiple hidden><input type="file" id="appareil" accept="image/*" capture="environment" hidden>
+<script>
+const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const MOTIFS={doublon:"photo déjà ajoutée.",aucun_chat:"aucun chat reconnu.",visage_trop_petit:"visage trop petit, rapprochez-vous.",reperes_non_plausibles:"visage masqué, coupé ou de côté.",tete_trop_inclinee:"tête trop inclinée.",visage_de_profil:"chat de profil, il faut une photo de face."};
+const NIV={fort:["Signes marqués de douleur possible","Ce visage ressemble à ceux de chats douloureux. Demandez l'avis d'un vétérinaire."],possible:["Quelques signes possibles","C'est fréquent aussi chez des chats qui vont bien. Observez son comportement et refaites un essai plus tard."],faible:["Pas de signe repéré",u=>`Une douleur reste possible : sur 100 chats qui ont mal, environ ${Math.round(100*u.douleur_manquee)} obtiennent ce résultat.`],
+incertain:["Je ne sais pas",(u,n)=>`Le résultat est trop proche de la limite pour trancher. Ce n'est pas rassurant pour autant : sur 100 chats qui ont mal, environ ${Math.round(100*u.sans_reponse_douleur)} tombent dans ce cas. ${n<5&&!scanne?"Ajoutez d'autres photos":"Refaites un essai plus tard"} et fiez-vous à son comportement.`]};const MAX=5,pc=v=>Math.round(100*v)+"\u00a0%";let photos=[],ref,num=0,dernier,scanne=false;
+const SIGNES={oreilles_cotes:["Oreilles tournées vers les côtés","Un chat attentif à un bruit ou agacé peut faire pareil."],yeux_fermes:["Yeux plus fermés","Un chat qui somnole, ou une lumière forte, donne la même chose."],oreilles_basses:["Oreilles basses","Cela dépend aussi de la race et de l'angle."]};
+/* Les 48 repères et les lignes qui les relient (numéros de CatFLW, à partir de 1). */
+const OG=[23,24,25,26,27],OD=[28,29,30,31,32],YG=[5,7,6,8,5],YD=[10,11,9,12,10];
+const TOILE=[[27,28],[27,6],[28,10],[23,5],[32,9],[23,33],[32,36],[33,47,22,21],[36,48,20,19],[5,33],[9,36],[6,13],[10,14],[13,14],[13,17,14],[17,18],[21,18,19],[15,13],[16,14],[33,34,43,45,17],[36,35,44,46,17],[34,15],[35,16],[21,1,19]];
+const ORDRE=[...OG,...OD],YEUX=[...new Set([...YG,...YD])];
+function maillage(x,P,L,ok){const r=Math.max(2,L/75),ligne=(l,c,e)=>{x.strokeStyle=c;x.lineWidth=e;x.beginPath();for(const s of l)s.forEach((i,k)=>x[k?"lineTo":"moveTo"](...P[i-1]));x.stroke()};x.lineJoin=x.lineCap="round";
+ligne(TOILE,ok?"#ffffffa6":"#ffffff66",r*.45);ligne([OG,OD,YG,YD],ok?"#ffc93c":"#ffffffb3",r*.8);
+x.beginPath();for(const[a,b]of P){x.moveTo(a+r*.7,b);x.arc(a,b,r*.7,0,7)}x.fillStyle="#fff";x.fill();x.beginPath();for(const i of[...ORDRE,...YEUX]){const[a,b]=P[i-1];x.moveTo(a+r*1.25,b);x.arc(a,b,r*1.25,0,7)}x.fillStyle=ok?"#ffc93c":"#fff";x.fill();x.lineWidth=r*.4;x.strokeStyle="#231942";x.stroke()}
+/* Résultat : la photo, le contour des signes marqués et leur numéro. */
+function portrait(p,S){const s=$("portrait"),i=new Image();i.onload=()=>{if(!p.reperes)return;const w=i.naturalWidth,h=i.naturalHeight,P=p.reperes.map(([a,b])=>[a*w,b*h]),[x0,y0,x1,y1]=bornes(P),c=Math.min(1.45*Math.max(x1-x0,y1-y0),w,h/.98),e=c/330;
+const vx=Math.max(0,Math.min(w-c,(x0+x1-c)/2)),vy=Math.max(0,Math.min(h-c*.98,(y0+y1-c*.98)/2));s.setAttribute("viewBox",[vx,vy,c,c*.98].join(" "));
+const q=l=>l.map(k=>P[k-1].join()).join(" "),mil=l=>{const b=bornes(l.map(k=>P[k-1]));return[(b[0]+b[2])/2,(b[1]+b[3])/2,(b[2]-b[0])/2,(b[3]-b[1])/2]},N="http://www.w3.org/2000/svg",mk=(t,o,x)=>{const n=document.createElementNS(N,t);for(const k in o)n.setAttribute(k,o[k]);if(x!=null)n.textContent=x;return n};
+const L=[mk("image",{href:p.url,width:w,height:h})],st={fill:"none",stroke:"#ffc93c","stroke-width":4*e,"stroke-linejoin":"round","stroke-linecap":"round"},B=[];
+S.forEach((g,n)=>{if(g.nom==="yeux_fermes"){for(const y of[YG,YD]){const m=mil(y);L.push(mk("ellipse",{cx:m[0],cy:m[1],rx:m[2]+6*e,ry:Math.max(m[3],m[2]*.55)+6*e,...st}))}const m=mil(YD);B.push([m[0]+m[2]+20*e,m[1],n+1])}
+else{for(const o of[OG,OD])L.push(mk("polyline",{points:q(o),...st}));const o=B.some(b=>b[3])?OG:OD,m=mil(o);B.push([m[0],m[1]+4*e,n+1,1])}});
+if(!S.length)for(const[a,b]of P)L.push(mk("circle",{cx:a,cy:b,r:2.6*e,fill:"#fff",stroke:"#231942","stroke-width":e}));
+for(const[a,b,n]of B){L.push(mk("circle",{cx:a,cy:b,r:13*e,fill:"#ffc93c"}),mk("text",{x:a,y:b+5.5*e,"text-anchor":"middle","font-size":16*e,"font-weight":700,fill:"#231942"},n))}
+s.setAttribute("aria-label","Photo du chat"+(S.length?" avec les signes entourés":""));s.replaceChildren(...L)};i.src=p.url}
+function expliquer(d){const S=[...d.signes].sort((a,b)=>b.rang-a.rang),M=S.filter(s=>s.rang>=70),R=S.filter(s=>s.rang<70);
+$("signes").replaceChildren(...M.map((s,n)=>{const e=el("div","signe oui"),t=el("div");t.append(el("b","",SIGNES[s.nom][0]),el("span","doux",`Plus que chez ${s.rang} chats sur 100. ${SIGNES[s.nom][1]}`));e.append(el("i","",n+1),t);return e}));
+$("resume").textContent=M.length?R.length?"Rien de particulier pour : "+R.map(s=>SIGNES[s.nom][0].toLowerCase()).join(", ")+".":"":d.niveau==="possible"||d.niveau==="fort"?"Aucun signe net pris séparément : le score vient de plusieurs petits écarts sur tout le visage. Ce résultat est plus fragile.":"Oreilles et yeux : rien de particulier, comparé à près de 8 000 photos de chats ordinaires.";
+const k=d.photos.map((x,i)=>x.refus?-1:i).filter(i=>i>=0);portrait(photos[k[k.length>>1]],M)}
+function maj(){if(!ref)return;const n=dernier&&dernier.utilisees||MAX,u=ref.usages[n],o=ref.ordinaires_une_photo,p=u.exactitude_equilibree[0];$("pct").textContent=`Juste ${Math.round(10*ref.usages[MAX].exactitude_equilibree[0])} fois sur 10 en clinique, quand il répond. `;
+$("pcttexte").textContent=`${pc(p)} de précision avec ${n} image${n>1?"s":""}, quand l'outil répond. Il dit « je ne sais pas » environ ${Math.round(10*(1-u.couverture))} fois sur 10 en clinique, plus souvent à la maison. Le hasard donnerait 50\u00a0%.`;
+$("vpp").textContent=`Sur 100 signalements, environ ${Math.round(100*u.vpp[$("prev").value])} correspondraient à une vraie douleur.`;$("ordinaire").textContent=`Sur des photos de chats ordinaires, avec une seule photo, l'outil signale une douleur dans ${pc(o.douleur)} des cas et répond « je ne sais pas » dans ${pc(o.incertain)}.`}
+fetch("/api/infos").then(r=>r.json()).then(d=>{ref=d.reference;$("race").append(...Object.entries(ref.races).map(([k,v])=>{const o=el("option","",v.nom);o.value=k;return o}));try{$("race").value=localStorage.race||""}catch(e){}if($("race").selectedIndex<0)$("race").value="";maj()}).catch(()=>{});
+$("prev").onchange=maj;$("race").onchange=()=>{try{localStorage.race=$("race").value}catch(e){}};
+function vider(){photos.forEach(x=>URL.revokeObjectURL(x.url));photos=[]}
+function ajouter(liste){if(scanne){vider();scanne=false}for(const f of liste)if(photos.length<MAX)photos.push({f,url:URL.createObjectURL(f)});envoyer()}
+const DIRECT=!!(window.isSecureContext&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia),TACTILE=matchMedia("(pointer:coarse)").matches,ECART=1000;
+const CONSEIL={aucun_chat:"Visez son visage",visage_trop_petit:"Rapprochez-vous",reperes_non_plausibles:"Montrez tout son visage",tete_trop_inclinee:"Redressez le téléphone",visage_de_profil:"Mettez-vous bien en face",sombre:"Il fait trop sombre",flou:"Bougez moins vite"};
+let flux=null,piste=null,prises=[],der=0,avance=0,images=0,fige=false;
+const image=(c,q)=>new Promise(s=>c.toBlob(s,"image/jpeg",q));
+async function finir(){if(!flux||fige)return;const p=prises,f=flux;prises=[];if(p.length){fige=true;dire("Analyse…",true);$("finir").hidden=true;vider();scanne=true;photos=p.map(f=>({f,url:URL.createObjectURL(f)}));$("video").pause();await envoyer(true)}
+f.getTracks().forEach(t=>t.stop());flux=null;fige=false;$("scan").close()}
+function dire(t,bon){const c=$("conseil");if(c.textContent!==t)c.textContent=t;c.className=bon?"bon":""}
+/* Méthode de MediaPipe : chaque image est recadrée d'après les repères de la précédente ; on ne recherche le chat que s'il est perdu.
+Les repères sont posés par la puce graphique du téléphone (LiteRT.js) ; à défaut, par le serveur. */
+let local=null,pret=true;
+async function chargerLocal(){if(!DIRECT||!navigator.gpu)return;try{const L=await import("/litert/core.js");await L.loadLiteRt("/litert/wasm/");const m=await L.loadAndCompile("/modeles/reperes",{accelerator:"webgpu"}),c=el("canvas");c.width=c.height=384;
+const x=c.getContext("2d",{willReadFrequently:true}),e=new Float32Array(384*384*3);
+const poser=async(v,z)=>{x.fillStyle="#000";x.fillRect(0,0,384,384);x.drawImage(v,z[0],z[1],z[2],z[3],0,0,384,384);const p=x.getImageData(0,0,384,384).data;for(let i=0,j=0;i<p.length;i+=4){e[j++]=p[i]/255;e[j++]=p[i+1]/255;e[j++]=p[i+2]/255}
+const i=new L.Tensor(e,[1,384,384,3]),r=await m.run(i),o=await r[0].moveTo("wasm"),q=o.toTypedArray(),P=Array.from({length:48},(_,k)=>[z[0]+q[2*k]*z[2],z[1]+q[2*k+1]*z[3]]);i.delete();o.delete();return P};
+const essai=el("canvas");essai.width=essai.height=384;essai.getContext("2d").fillRect(0,0,384,384);for(let k=0;k<3;k++)await poser(essai,[0,0,384,384]);const d=performance.now();for(let k=0;k<4;k++)await poser(essai,[0,0,384,384]);
+const ms=(performance.now()-d)/4;if(ms<70)local={poser,ms}}catch(e){local=null}}
+const bornes=P=>{const X=P.map(q=>q[0]),Y=P.map(q=>q[1]);return[Math.min(...X),Math.min(...Y),Math.max(...X),Math.max(...Y)]};
+function zone(P,w,h,m){const[x0,y0,x1,y1]=bornes(P),mx=m*(x1-x0),my=m*(y1-y0),a=Math.max(0,x0-mx),b=Math.max(0,y0-my);return[a,b,Math.min(w,x1+mx)-a,Math.min(h,y1+my)-b]}
+const centre=P=>{const b=bornes(P);return[(b[0]+b[2])/2,(b[1]+b[3])/2,Math.max(b[2]-b[0],b[3]-b[1])]};
+function placer(P,t){const o=piste,dt=o?t-o.t:0,c=centre(P);let V=[0,0];if(o&&dt>0&&dt<500){const a=centre(o.P);V=[0,1].map(j=>.5*o.V[j]+.5*(c[j]-a[j])/dt)}piste={P,t,V,ok:o?o.ok:false,A:o&&dt<500?o.A:P.map(q=>[...q])}}
+
+/* Effet « points collés au visage » : l'image analysée est affichée en même temps que ses propres repères, comme dans les démos de MediaPipe.
+Lissage point par point : fort quand il tremble, nul quand il bouge vraiment (idée du filtre One Euro). */
+const suivante=v=>new Promise(r=>{let fait=false;const k=()=>{if(!fait){fait=true;r()}};if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(k);setTimeout(k,v.requestVideoFrameCallback?80:16)});
+function lisser(s,L){s.A.forEach((q,i)=>{const p=s.P[i],k=Math.min(1,.35+12*Math.hypot(p[0]-q[0],p[1]-q[1])/L);q[0]+=k*(p[0]-q[0]);q[1]+=k*(p[1]-q[1])})}
+async function suivreLocal(f){const v=$("video"),t=$("traits"),x=t.getContext("2d"),im=el("canvas"),ix=im.getContext("2d");while(flux===f&&!fige){if(!local)return;await suivante(v);const s=piste,w=v.videoWidth,h=v.videoHeight;if(!s||!w||flux!==f||fige)continue;
+const e=Math.min(1,1280/Math.max(w,h)),z=zone(s.P,w,h,.22),h0=performance.now();if(z[2]<24||z[3]<24){piste=null;continue}
+if(im.width!==Math.round(w*e)||im.height!==Math.round(h*e)){im.width=Math.round(w*e);im.height=Math.round(h*e)}ix.drawImage(v,0,0,im.width,im.height);let P;try{P=(await local.poser(im,z.map(a=>a*e))).map(q=>[q[0]/e,q[1]/e])}catch(e){local=null;return}
+if(flux!==f||fige)return;if(piste!==s)continue;const a=centre(s.P),b=centre(P);if(b[2]<.5*a[2]||b[2]>2*a[2]){piste=null;continue}
+placer(P,h0);lisser(piste,b[2]);if(t.width!==im.width||t.height!==im.height){t.width=im.width;t.height=im.height}x.drawImage(im,0,0);x.save();x.scale(e,e);maillage(x,piste.A,b[2],piste.ok);x.restore();images++}}
+/* Barre d'avancement, et dessin de secours par-dessus la vidéo quand le téléphone ne calcule pas les repères lui-même. */
+function dessiner(f){if(flux!==f)return;const v=$("video"),t=$("traits"),w=v.videoWidth,h=v.videoHeight,s=piste;
+if(!fige){avance=Math.max(avance,Math.min(1,(prises.length+(s&&s.ok?Math.min(.95,(performance.now()-der)/ECART):0))/MAX))}else avance=1;$("jauge").firstChild.style.transform=`scaleX(${avance})`;$("jauge").setAttribute("aria-valuenow",Math.round(100*avance));
+if(w&&!fige&&!(local&&s)){if(t.width!==w||t.height!==h){t.width=w;t.height=h}else t.getContext("2d").clearRect(0,0,w,h);
+if(s){const a=Math.min(performance.now()-s.t,200),L=centre(s.P)[2],k=Math.min(.9,.3+720*Math.hypot(...s.V)/L);s.A.forEach((q,i)=>{for(const j of[0,1])q[j]+=k*(s.P[i][j]+s.V[j]*a-q[j])});maillage(t.getContext("2d"),s.A,L,s.ok)}}requestAnimationFrame(()=>dessiner(f))}
+async function scanner(){$("motifs").replaceChildren();let f;try{f=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:"environment",width:{ideal:1920},height:{ideal:1440},frameRate:{ideal:30}}})}
+catch(e){message(e.name==="NotAllowedError"?"Autorisez l'appareil photo pour scanner, ou choisissez des photos.":"Appareil photo indisponible. Choisissez des photos.");return}
+flux=f;prises=[];piste=null;images=avance=0;fige=false;dire(CONSEIL.aucun_chat);$("finir").hidden=false;$("finir").textContent="Arrêter";$("scan").showModal();const v=$("video");v.srcObject=f;await v.play().catch(()=>{});
+der=performance.now();let rate=0,perdu=0,dit="",fois=0;const g=el("canvas"),p=el("canvas"),gx=g.getContext("2d"),px=p.getContext("2d");dessiner(f);suivreLocal(f);
+while(flux===f&&!fige){const w=v.videoWidth,h=v.videoHeight;if(!w){await new Promise(s=>setTimeout(s,60));continue}
+const suivi=!!piste,z=suivi?zone(piste.P,w,h,.65):[0,0,w,h],heure=performance.now(),k=Math.min(1,(suivi?384:560)/Math.max(z[2],z[3])),du=suivi&&(!prises.length||heure-der>=ECART);let d;
+if(du){g.width=w;g.height=h;gx.drawImage(v,0,0)}p.width=Math.max(8,z[2]*k);p.height=Math.max(8,z[3]*k);px.drawImage(du?g:v,z[0],z[1],z[2],z[3],0,0,p.width,p.height);
+try{const b=new FormData();b.append("image",await image(p,.8),"scan.jpg");b.append("suivi",suivi);b.append("echelle",Math.min(z[2],z[3])/Math.min(w,h));const r=await fetch("/api/cadrer",{method:"POST",body:b});if(!r.ok)throw 0;d=await r.json();rate=0}
+catch(e){if(flux!==f||fige)return;if(++rate>4){prises=[];await finir();message("Le serveur ne répond pas. Vérifiez qu'il est lancé, puis réessayez.");return}await new Promise(s=>setTimeout(s,300));continue}
+if(flux!==f||fige)return;
+if(d.reperes&&d.conseil!=="reperes_non_plausibles"){perdu=0;const P=d.reperes.map(([a,b])=>[z[0]+a*z[2],z[1]+b*z[3]]);if(!local||!piste)placer(P,heure);piste.ok=!d.conseil}
+else if(!suivi||++perdu>2){piste=null;perdu=0}
+if(!d.conseil&&du){const b=await image(g,.93);if(flux!==f||fige)return;der=heure;prises.push(new File([b],`scan${prises.length+1}.jpg`,{type:"image/jpeg"}));if(prises.length>=MAX){if(navigator.vibrate)navigator.vibrate(60);finir();return}$("finir").textContent="Voir le résultat maintenant"}
+const mot=d.conseil?CONSEIL[d.conseil]:"Suivez son visage";fois=mot===dit?fois+1:0;dit=mot;if(fois>=1)dire(mot,!d.conseil);if(local&&suivi)await new Promise(s=>setTimeout(s,60))}}
+$("finir").onclick=finir;$("scan").addEventListener("cancel",e=>{e.preventDefault();finir()});document.addEventListener("visibilitychange",()=>{if(document.hidden)finir()});
+/* Écrans */
+const message=(...m)=>{for(const i of["motifs","motifs2"])$(i).replaceChildren(...m.map(t=>el("p","",t)))};
+function voir(id){for(const i of["accueil","sortie"])$(i).hidden=i!==id;document.body.style.background=id==="sortie"&&innerWidth<700?"#fff":"";scrollTo(0,0);if(id==="sortie")$("niveau").focus({preventScroll:true})}
+function boutons(){const b=$("prendre"),m=DIRECT||TACTILE;b.hidden=!m;b.disabled=DIRECT&&!pret;b.textContent=DIRECT?pret?"Scanner mon chat":"Préparation du scan…":"Prendre une photo";$("choisir").className=m?"lien":"action";$("mode").textContent=DIRECT?"Filmez son visage pendant quelques secondes.":"Ajoutez jusqu'à 5 photos de son visage, de face, prises à la suite.";
+$("refaire").textContent=DIRECT?"Refaire un scan":photos.length<MAX?"Ajouter une photo":"Refaire avec d'autres photos"}
+const photographier=()=>DIRECT?scanner():(TACTILE?$("appareil"):$("fichiers")).click();$("prendre").onclick=photographier;$("choisir").onclick=()=>$("fichiers").click();$("refaire").onclick=()=>{if(!DIRECT&&photos.length>=MAX)vider();photographier()};
+$("retour").onclick=()=>{num++;vider();dernier=null;message();boutons();voir("accueil")};for(const i of["fichiers","appareil"])$(i).onchange=e=>{const l=[...e.target.files];e.target.value="";if(l.length)ajouter(l)};
+["dragover","dragleave","drop"].forEach(t=>document.addEventListener(t,e=>{e.preventDefault();document.body.classList.toggle("survol",t==="dragover");if(t==="drop"&&e.dataTransfer.files.length)ajouter(e.dataTransfer.files)}));
+function cases(){$("cases").hidden=scanne||!photos.length;const N=photos.map((p,i)=>{const c=el("div","case"+(p.refus?" refusee":"")),m=el("img"),b=el("button");m.src=p.url;m.alt="Photo "+(i+1);b.type="button";b.setAttribute("aria-label","Retirer la photo "+(i+1));b.append(el("i","","×"));b.onclick=()=>{URL.revokeObjectURL(p.url);photos.splice(i,1);photos.length?envoyer():$("retour").click()};c.append(m,b);return c});
+if(photos.length<MAX){const a=el("button","case plus","+");a.type="button";a.setAttribute("aria-label","Ajouter des photos");a.onclick=()=>$("fichiers").click();N.push(a)}$("cases").replaceChildren(...N);boutons()}
+async function envoyer(forcer=false){const k=++num;photos.forEach(p=>{p.refus=p.reperes=null});dernier=null;cases();$("forcer").hidden=true;message("Analyse en cours…");const f=new FormData();photos.forEach(p=>f.append("photos",p.f));f.append("forcer",forcer);f.append("race",$("race").value);let d;
+try{const r=await fetch("/api/analyser",{method:"POST",body:f});d=await r.json();if(!r.ok)throw Error(typeof d.detail==="string"?d.detail:"Fichier refusé.")}catch(e){if(k===num){message(e instanceof TypeError?"Le serveur ne répond pas. Vérifiez qu'il est lancé, puis réessayez.":e.message);vider();voir("accueil")}return}
+if(k!==num)return;dernier=d;d.photos.forEach((x,i)=>Object.assign(photos[i],x));cases();const n=d.utilisees,double=d.photos.filter(x=>x.plusieurs_chats).length;
+if(scanne)message(...n?[...n<MAX?[`Scan incomplet : ${n} image${n>1?"s":""} utilisable${n>1?"s":""} sur ${MAX}, résultat moins fiable.`]:[],...double>d.photos.length/2?["Plusieurs chats dans l'image : seul le plus net est analysé."]:[]]:["Le visage n'était pas assez visible. Refaites un scan, de face et sans bouger trop vite."]);
+else message(...d.photos.flatMap((x,i)=>x.refus?[`Photo ${i+1} non utilisée : ${MOTIFS[x.refus]}`]:x.plusieurs_chats?[`Photo ${i+1} : plusieurs chats, seul le plus net est analysé.`]:[]));
+if(!d.utilisees){$("forcer").hidden=!d.photos.some(x=>x.refus==="aucun_chat");voir("accueil");return}
+const[t,s]=NIV[d.niveau],r=ref.races[$("race").value];$("niveau").textContent=t;$("phrase").textContent=typeof s==="string"?s:s(ref.usages[d.utilisees],d.utilisees);maj();
+$("avisrace").hidden=!r;if(r)$("avisrace").textContent=r.plate?"Persan : même corrigé, l'outil se trompe souvent sur les visages plats. Ne vous fiez pas à ce résultat seul.":`Corrigé pour la race ${r.nom}. La fiabilité annoncée n'a pas été vérifiée sur cette race.`;
+$("rang").textContent=`Indice ${d.indice.toLocaleString("fr-FR")} sur 100, signalement à partir de ${d.haut.toLocaleString("fr-FR")}, « pas de signe » en dessous de ${d.bas.toLocaleString("fr-FR")}. Plus élevé que ${d.rang} % des photos de chats ordinaires.`;
+expliquer(d);voir("sortie")}
+$("forcer").onclick=()=>envoyer(true);
+{const p=[[8,83],[2,42],[4,4],[38,22],[63,48],[45,110],[62,100],[79,121],[61,128],[62,113],[86,153],[79,164],[93,170],[56,158],[72,170],[50,174],[66,190],[80,186]],d='<path d="M8 83C2 60 0 25 4 4Q40 16 63 48M8 83C2 130 28 176 66 198Q82 206 100 206M45 110Q62 92 79 121Q60 134 45 110ZM100 150H88Q84 152 88 158Q94 166 100 168V178Q92 190 78 186"/><path d="M50 160L-28 146M50 168L-28 174M52 176L-20 202" stroke-width="2.4"/>';
+$("dessin").innerHTML=`<g fill="none" stroke="#231942" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">${d}<g transform="matrix(-1 0 0 1 200 0)">${d}</g><path d="M63 48Q100 36 137 48"/></g><ellipse cx="62" cy="113" rx="6" ry="10" fill="#231942"/><ellipse cx="138" cy="113" rx="6" ry="10" fill="#231942"/>`+p.concat(p.map(([x,y])=>[200-x,y])).map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="#fff" stroke="#231942" stroke-width="2"/>`).join("")}
+boutons();if(DIRECT&&navigator.gpu){const fini=()=>{if(!pret){pret=true;boutons()}};pret=false;boutons();chargerLocal().finally(fini);setTimeout(fini,20000)}
+</script></body></html>

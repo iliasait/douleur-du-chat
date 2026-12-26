@@ -1,0 +1,26 @@
+{
+ "oreilles_cotes": {
+  "ecart_en_ecarts_types": [
+   0.709713950654179,
+   0.5138581241301047,
+   0.9021234881366785
+  ],
+  "chats_concernes": 0.96
+ },
+ "yeux_fermes": {
+  "ecart_en_ecarts_types": [
+   0.5403491942192541,
+   0.3700804477649978,
+   0.7032536959869546
+  ],
+  "chats_concernes": 0.88
+ },
+ "oreilles_basses": {
+  "ecart_en_ecarts_types": [
+   0.4257421315467356,
+   0.21775565683132192,
+   0.6226257907264545
+  ],
+  "chats_concernes": 0.8
+ }
+}

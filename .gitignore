@@ -1,0 +1,21 @@
+# environnement
+.venv/
+__pycache__/
+.pytest_cache/
+
+# données et modèles tiers, retéléchargés par src/telecharger.py (licences propres)
+data/
+models/hf_landmarks/
+models/dinov2/
+
+# certificat local : la clé ne doit jamais être publiée
+web/certificat/
+*.pem
+
+# le serveur n'envoie que les versions .wasm.gz
+web/litert/wasm/*.wasm
+
+# photos de tiers et brouillons
+results/planche_echecs.jpg
+maquettes/
+docs/MAIL_DONNEES.md

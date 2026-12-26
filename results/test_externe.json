@@ -1,0 +1,94 @@
+{
+ "photos": [
+  {
+   "photo": "p2_0",
+   "niveau": 0,
+   "unite": "oreilles",
+   "refus": null,
+   "p": 0.33883372548709006
+  },
+  {
+   "photo": "p2_1",
+   "niveau": 1,
+   "unite": "oreilles",
+   "refus": null,
+   "p": 0.3746132942016764
+  },
+  {
+   "photo": "p2_2",
+   "niveau": 2,
+   "unite": "oreilles",
+   "refus": null,
+   "p": 0.7078748189794601
+  },
+  {
+   "photo": "p2_11",
+   "niveau": 1,
+   "unite": "yeux",
+   "refus": null,
+   "p": 0.5654654485375775
+  },
+  {
+   "photo": "p3_4",
+   "niveau": 0,
+   "unite": "museau",
+   "refus": null,
+   "p": 0.2576335913733754
+  },
+  {
+   "photo": "p3_2",
+   "niveau": 1,
+   "unite": "museau",
+   "refus": null,
+   "p": 0.4159770418126446
+  },
+  {
+   "photo": "p3_1",
+   "niveau": 2,
+   "unite": "museau",
+   "refus": null,
+   "p": 0.5734811585342569
+  },
+  {
+   "photo": "p3_7",
+   "niveau": 0,
+   "unite": "moustaches",
+   "refus": null,
+   "p": 0.19769659587355393
+  },
+  {
+   "photo": "p4_8",
+   "niveau": 0,
+   "unite": "tête",
+   "refus": null,
+   "p": 0.29296589054958716
+  },
+  {
+   "photo": "p4_10",
+   "niveau": 2,
+   "unite": "tête",
+   "refus": null,
+   "p": 0.203060123481701
+  },
+  {
+   "photo": "p4_2",
+   "niveau": 1,
+   "unite": "tête",
+   "refus": null,
+   "p": 0.40569947013886526
+  },
+  {
+   "photo": "p4_11",
+   "niveau": 2,
+   "unite": "tête",
+   "refus": null,
+   "p": 0.4661194679851974
+  }
+ ],
+ "analysees": 12,
+ "spearman": 0.6208780157885367,
+ "p_permutation_unilateral": 0.0198,
+ "auc_2_contre_0": 0.8125,
+ "n_2": 4,
+ "n_0": 4
+}
